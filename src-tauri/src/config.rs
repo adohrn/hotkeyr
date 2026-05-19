@@ -11,6 +11,10 @@ pub enum Action {
     Url {
         url: String,
     },
+    ToggleWindow {
+        pattern: String,
+        use_regex: bool,
+    },
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]

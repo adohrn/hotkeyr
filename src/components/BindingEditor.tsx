@@ -70,17 +70,16 @@ export default function BindingEditor({ binding, onSave, onDelete }: Props) {
         <select
           value={draft.action.type}
           onChange={(e) => {
-            const t = e.target.value as "shell" | "url";
-            setAction(
-              t === "shell"
-                ? { type: "shell", windows: "", mac: "", common: "" }
-                : { type: "url", url: "" }
-            );
+            const t = e.target.value as Action["type"];
+            if (t === "shell") setAction({ type: "shell", windows: "", mac: "", common: "" });
+            else if (t === "url") setAction({ type: "url", url: "" });
+            else setAction({ type: "toggleWindow", pattern: "", useRegex: false });
           }}
           className="input"
         >
           <option value="shell">Shell command</option>
           <option value="url">Open URL</option>
+          <option value="toggleWindow">Toggle window</option>
         </select>
       </Field>
 
@@ -123,6 +122,34 @@ export default function BindingEditor({ binding, onSave, onDelete }: Props) {
               className="input font-mono"
             />
           </Field>
+        </div>
+      )}
+
+      {/* Toggle window action fields */}
+      {draft.action.type === "toggleWindow" && (
+        <div className="flex flex-col gap-4 rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+          <Field label="Program name">
+            <input
+              type="text"
+              value={draft.action.pattern}
+              onChange={(e) =>
+                setAction({ ...draft.action, type: "toggleWindow", pattern: e.target.value })
+              }
+              placeholder="e.g. notepad"
+              className="input font-mono"
+            />
+          </Field>
+          <label className="flex cursor-pointer items-center gap-3">
+            <input
+              type="checkbox"
+              checked={draft.action.useRegex}
+              onChange={(e) =>
+                setAction({ ...draft.action, type: "toggleWindow", useRegex: e.target.checked })
+              }
+              className="h-4 w-4 rounded border-gray-300 accent-blue-600"
+            />
+            <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Use regex</span>
+          </label>
         </div>
       )}
 

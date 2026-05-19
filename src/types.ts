@@ -10,7 +10,13 @@ export type UrlAction = {
   url: string;
 };
 
-export type Action = ShellAction | UrlAction;
+export type ToggleWindowAction = {
+  type: "toggleWindow";
+  pattern: string;
+  useRegex: boolean;
+};
+
+export type Action = ShellAction | UrlAction | ToggleWindowAction;
 
 export interface Binding {
   id: string;
