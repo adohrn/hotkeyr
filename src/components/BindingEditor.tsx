@@ -133,7 +133,11 @@ export default function BindingEditor({ binding, onSave, onDelete }: Props) {
               type="text"
               value={draft.action.pattern}
               onChange={(e) =>
-                setAction({ ...draft.action, type: "toggleWindow", pattern: e.target.value })
+                setAction({
+                  type: "toggleWindow",
+                  pattern: e.target.value,
+                  useRegex: draft.action.type === "toggleWindow" ? draft.action.useRegex : false,
+                })
               }
               placeholder="e.g. notepad"
               className="input font-mono"
@@ -144,7 +148,11 @@ export default function BindingEditor({ binding, onSave, onDelete }: Props) {
               type="checkbox"
               checked={draft.action.useRegex}
               onChange={(e) =>
-                setAction({ ...draft.action, type: "toggleWindow", useRegex: e.target.checked })
+                setAction({
+                  type: "toggleWindow",
+                  pattern: draft.action.type === "toggleWindow" ? draft.action.pattern : "",
+                  useRegex: e.target.checked,
+                })
               }
               className="h-4 w-4 rounded border-gray-300 accent-blue-600"
             />

@@ -46,9 +46,9 @@ fn toggle_window(pattern: &str, use_regex: bool) -> Result<(), String> {
             format!("($_.ProcessName -like '*{escaped}*')")
         };
         // type_def is a plain string so PowerShell braces need no escaping here
-        let type_def = r#"try{Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class W32{[DllImport("user32.dll")]public static extern bool ShowWindow(IntPtr h,int n);[DllImport("user32.dll")]public static extern bool IsWindowVisible(IntPtr h);}'}catch{}"#;
+        let type_def = r#"try{Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class W32{[DllImport("user32.dll")]public static extern bool ShowWindow(IntPtr h,int n);[DllImport("user32.dll")]public static extern bool IsIconic(IntPtr h);}'}catch{}"#;
         let ps_script = format!(
-            "{};foreach($p in (Get-Process|?{{$_.MainWindowHandle -ne [IntPtr]::Zero -and {}}})){{if([W32]::IsWindowVisible($p.MainWindowHandle)){{[void][W32]::ShowWindow($p.MainWindowHandle,0)}}else{{[void][W32]::ShowWindow($p.MainWindowHandle,9)}}}}",
+            "{};foreach($p in (Get-Process|?{{$_.MainWindowHandle -ne [IntPtr]::Zero -and {}}})){{if([W32]::IsIconic($p.MainWindowHandle)){{[void][W32]::ShowWindow($p.MainWindowHandle,9)}}else{{[void][W32]::ShowWindow($p.MainWindowHandle,6)}}}}",
             type_def, match_expr
         );
         std::process::Command::new("powershell")
@@ -68,7 +68,7 @@ fn toggle_window(pattern: &str, use_regex: bool) -> Result<(), String> {
                     "pat=re.compile({:?})\n",
                     "for name in names:\n",
                     " if pat.search(name):\n",
-                    "  subprocess.run(['osascript','-e','tell application \"System Events\"','-e','set p to first process whose name is \"'+name+'\"','-e','if visible of p then','-e','set visible of p to false','-e','else','-e','set visible of p to true','-e','set frontmost of p to true','-e','end if','-e','end tell'])",
+                    "  subprocess.run(['osascript','-e','tell application \"System Events\"','-e','set p to first process whose name is \"'+name+'\"','-e','set wins to every window of p','-e','if (count of wins) > 0 then','-e','if miniaturized of window 1 of p then','-e','repeat with w in wins','-e','set miniaturized of w to false','-e','end repeat','-e','set frontmost of p to true','-e','else','-e','repeat with w in wins','-e','set miniaturized of w to true','-e','end repeat','-e','end if','-e','end if','-e','end tell'])",
                 ),
                 pattern
             );
@@ -83,11 +83,18 @@ fn toggle_window(pattern: &str, use_regex: bool) -> Result<(), String> {
                     "-e", "tell application \"System Events\"",
                     "-e", &format!("set matchedProcs to every process whose name contains \"{safe}\""),
                     "-e", "repeat with p in matchedProcs",
-                    "-e", "if visible of p then",
-                    "-e", "set visible of p to false",
-                    "-e", "else",
-                    "-e", "set visible of p to true",
+                    "-e", "set wins to every window of p",
+                    "-e", "if (count of wins) > 0 then",
+                    "-e", "if miniaturized of window 1 of p then",
+                    "-e", "repeat with w in wins",
+                    "-e", "set miniaturized of w to false",
+                    "-e", "end repeat",
                     "-e", "set frontmost of p to true",
+                    "-e", "else",
+                    "-e", "repeat with w in wins",
+                    "-e", "set miniaturized of w to true",
+                    "-e", "end repeat",
+                    "-e", "end if",
                     "-e", "end if",
                     "-e", "end repeat",
                     "-e", "end tell",

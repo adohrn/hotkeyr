@@ -13,6 +13,7 @@ pub enum Action {
     },
     ToggleWindow {
         pattern: String,
+        #[serde(default)]
         use_regex: bool,
     },
 }
